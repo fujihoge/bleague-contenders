@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bリーグ強豪分析</title>
+<style>
+/* == tool_garage design tokens (monolith-lime): begin == */
+/* 正本は fujihoge/design-system の systems/monolith-lime/tokens/tokens.css。各 HTML の <style> にはこの begin〜end を一字一句そのまま貼る。
+   目印の行に名前（monolith-lime）を入れてある。tool_garage では shared/design/tokens-monolith-lime.css がこの写しで、
+   npm test design-system は目印の名前を見て、貼った区画をその写しと突き合わせる。 */
+/* design-system systems/monolith-lime（Monolith 第4版の派生、2026-11-29）。ai-levels-playground の既定のテーマ「ライム」を定型にしたもの。
+   暗い表示だけ。押せるものはライム（--accent #a6e22e）、強調の1か所は明るい文字色の太さ・帯・黒塗り（--emph）。
+   --lv1〜--lv4 は L1〜L4 の段の色（区別の色）。--glow は押せるものの主役と選択中のタブにだけ付ける光。
+   --paper* は作図の用紙。暗い画面でも白のまま（選択枠は白地で読める濃いライム）。比は monolith/tokens/check.py で確かめる。 */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0b0f0a; --panel: #121810; --sunk: #182016; --line: #263322; --edge: #5a7050;
+  --ink: #e8f2dc; --muted: #93a588; --accent: #a6e22e; --accent-hover: #b8ec4f; --accent-ink: #0b0f0a; --focus: #a6e22e;
+  --emph: #e8f2dc; --emph-ink: #0b0f0a; --emph-bg: #263322;
+  --mark: #e8f2dc; --mark-ink: #0b0f0a;
+  --ok: #4ade80; --ok-bg: #19321f; --warn: #ffb800; --warn-bg: #312d0e; --bad: #ff4d6d; --bad-bg: #36201e; --info: #5aa9e0; --info-bg: #1d2e2f; --neutral: #939eab; --neutral-bg: #232924;
+  --lv1: #7e9470; --lv2: #a6e22e; --lv3: #4ade80; --lv4: #ffb800;
+  --paper: #ffffff; --paper-ink: #141f22; --paper-edge: #7d817f; --paper-emph: #4d7a00;
+  --glow: 0 0 12px rgba(166, 226, 46, .28);
+  --font-ui: system-ui, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-lg: 15px; --fs-xl: 20px;
+  --sp-1: 2px; --sp-2: 4px; --sp-3: 6px; --sp-4: 8px; --sp-5: 12px; --sp-6: 16px; --sp-7: 24px;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-pill: 999px;
+  --shadow-pop: 0 6px 24px #0008; --dur: 150ms;
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur: 0ms; } }
+body { margin: 0; background: var(--ground); color: var(--ink); font: var(--fs-md)/1.6 var(--font-ui); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* == tool_garage design tokens (monolith-lime): end == */
+/* ここから bleague-contenders の部品。色は上の区画の変数だけを使う */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { padding-bottom: 72px; }
+a { color: var(--accent); }
+header.top { position: sticky; top: 0; z-index: 5; background: var(--ground); border-bottom: 1px solid var(--line); padding: var(--sp-5) var(--sp-6); }
+header.top h1 { margin: 0; font-size: var(--fs-lg); font-weight: 600; }
+.asof { font-size: var(--fs-sm); color: var(--muted); font-family: var(--font-mono); }
+.stale { margin-top: var(--sp-3); background: var(--warn-bg); color: var(--warn); border-radius: var(--r-sm); padding: var(--sp-3) var(--sp-4); font-size: var(--fs-sm); }
+main { padding: var(--sp-6); max-width: 760px; margin: 0 auto; }
+h2 { font-size: var(--fs-xl); font-weight: 600; margin: 0 0 var(--sp-6); }
+h3 { font-size: var(--fs-lg); font-weight: 600; margin: var(--sp-7) 0 var(--sp-4); }
+.day { font-size: var(--fs-sm); color: var(--muted); margin: var(--sp-7) 0 var(--sp-4); font-weight: 600; }
+.card { display: block; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-6); margin-bottom: var(--sp-5); color: var(--ink); font: inherit; text-decoration: none; }
+button.card, a.card { cursor: pointer; transition: border-color var(--dur); }
+button.card:hover, a.card:hover { border-color: var(--edge); }
+.meta { font-size: var(--fs-sm); color: var(--muted); }
+.match { display: flex; align-items: center; gap: var(--sp-4); margin: var(--sp-3) 0; font-weight: 600; flex-wrap: wrap; }
+.score { font-family: var(--font-mono); margin-left: auto; }
+.tag { display: inline-block; font-size: var(--fs-xs); font-weight: 600; border: 1px solid var(--edge); color: var(--muted); border-radius: var(--r-pill); padding: 0 var(--sp-3); line-height: 18px; }
+.tag.top { color: var(--ink); border-color: var(--ink); }
+.res { display: inline-block; min-width: 22px; text-align: center; font-size: var(--fs-xs); font-weight: 600; border-radius: var(--r-sm); padding: 0 var(--sp-2); }
+.res.w { background: var(--ok-bg); color: var(--ok); }
+.res.l { background: var(--bad-bg); color: var(--bad); }
+ul.talk { margin: var(--sp-4) 0 0; padding-left: 1.2em; }
+ul.talk li { margin: var(--sp-2) 0; }
+.num, td.n, th.n { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: var(--r-md); }
+table { border-collapse: collapse; width: 100%; font-size: var(--fs-sm); }
+th, td { padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--line); white-space: nowrap; text-align: left; }
+th { color: var(--muted); font-weight: 600; background: var(--sunk); }
+th button { all: unset; cursor: pointer; display: block; min-height: 32px; line-height: 32px; }
+th button[aria-sort] { color: var(--accent); }
+td .rowlink { color: var(--accent); text-decoration: none; display: inline-block; min-height: 44px; line-height: 44px; }
+tr.cur td { background: var(--sunk); }
+.better { font-weight: 600; color: var(--ink); }
+.worse { color: var(--muted); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--sp-6); border-radius: var(--r-md); border: 1px solid var(--accent); color: var(--accent); background: transparent; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; transition: background var(--dur); }
+.btn:hover { background: var(--sunk); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.back { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: none; }
+.seg { display: flex; gap: var(--sp-3); flex-wrap: wrap; margin: var(--sp-5) 0; }
+.seg button { min-height: 44px; padding: 0 var(--sp-5); background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: var(--r-md); font: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; box-shadow: var(--glow); }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--sp-3); }
+.picks button { min-height: 44px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: var(--r-md); font: inherit; cursor: pointer; }
+.picks button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.today-line { border-top: 2px solid var(--accent); margin: var(--sp-4) 0; position: relative; }
+.today-line span { position: absolute; top: -10px; right: 0; background: var(--ground); color: var(--accent); font-size: var(--fs-xs); padding: 0 var(--sp-3); }
+.bar { display: grid; grid-template-columns: 9em 1fr 3.5em; align-items: center; gap: var(--sp-4); margin: var(--sp-4) 0; font-size: var(--fs-sm); }
+.bar .track { height: 12px; background: var(--sunk); border-radius: var(--r-pill); overflow: hidden; }
+.bar .fill { height: 100%; background: var(--ink); }
+.empty, .error { color: var(--muted); padding: var(--sp-7) 0; }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--panel); border-top: 1px solid var(--line); }
+nav.tabs a { display: flex; align-items: center; justify-content: center; min-height: 56px; color: var(--muted); text-decoration: none; font-weight: 400; border-bottom: 2px solid transparent; transition: color var(--dur); }
+nav.tabs a[aria-current="page"] { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); box-shadow: var(--glow); }
+.note { font-size: var(--fs-sm); color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Bリーグ強豪分析</h1>
+  <div class="asof" id="asof">読み込み中…</div>
+  <div class="stale" id="stale" hidden></div>
+</header>
+<main id="main"><p class="empty">読み込み中…</p></main>
+<nav class="tabs" id="tabs" aria-label="表示の切り替え">
+  <a href="#week" data-v="week">今週</a>
+  <a href="#top" data-v="top">上位10</a>
+  <a href="#stats" data-v="stats">指標</a>
+  <a href="#win" data-v="win">勝因</a>
+</nav>
+<script>
+'use strict';
+/* データは同じフォルダの data.json と indicators.json。表示は URL の # で切り替える（#week #top #stats #win #game= #club= #compare=） */
+const STALE_HOURS = 36;
+const S = { data: null, defs: [], sort: null, clubFilter: 'all' };
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DAY = 86400000;
+const jst = (d) => new Date(d.getTime() + 9 * 3600000).toISOString().slice(0, 10);
+const addDays = (ymd, n) => new Date(Date.parse(ymd + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
+const WD = ['日', '月', '火', '水', '木', '金', '土'];
+const md = (ymd) => { const d = new Date(ymd + 'T00:00:00Z'); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '（' + WD[d.getUTCDay()] + '）'; };
+const f3 = (x) => (x === null || x === undefined ? '—' : x.toFixed(3).replace(/^0/, '').replace(/^-0/, '-'));
+const sgn = (x, d) => (x === null || x === undefined ? '—' : (x > 0 ? '+' : '') + x.toFixed(d));
+
+function fmtTime(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return '不明';
+  const t = new Date(d.getTime() + 9 * 3600000);
+  return (t.getUTCMonth() + 1) + '/' + t.getUTCDate() + ' ' + String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0');
+}
+function today() { return window.TODAY_OVERRIDE || jst(new Date()); }
+const club = (id) => S.data.clubById[id] || { id, short: '?', name: '?' };
+const isTop = (id) => S.data.top.includes(id);
+const clubLabel = (id) => { const c = club(id); return esc(c.short) + ' <span class="tag' + (isTop(id) ? ' top' : '') + '">' + (isTop(id) ? '上位10・' : '') + c.rankOverall + '位</span>'; };
+const won = (g, id) => (g.home === id ? g.homePts > g.awayPts : g.awayPts > g.homePts);
+
+/* ---------- 指標の値の見せ方 ---------- */
+const defErr = (d) => (S.data.indicatorErrors || []).some((e) => e.startsWith(d.id + ':'));
+function indVal(d, id) {
+  const per = S.data.indicators[id] || {};
+  if (defErr(d)) return { text: '計算できません', score: null };
+  const v = per[d.id];
+  if (v === undefined || v === null) return { text: '—', score: null };
+  if (typeof v === 'object') return { text: v.w + '-' + v.l, score: v.w + v.l ? v.w / (v.w + v.l) : null };
+  const dg = Number.isInteger(d.digits) ? d.digits : 1;
+  return { text: v.toFixed(dg), score: v };
+}
+
+/* ---------- 共通の表示 ---------- */
+function header() {
+  const d = S.data;
+  $('#asof').textContent = 'データの時点: ' + fmtTime(d.updatedAt);
+  const age = (Date.now() - Date.parse(d.updatedAt)) / 3600000;
+  const st = $('#stale');
+  if (!(age <= STALE_HOURS)) { st.hidden = false; st.textContent = '更新が止まっています（最終: ' + fmtTime(d.updatedAt) + '）'; } else st.hidden = true;
+}
+
+function gameCard(g) {
+  const tp = S.data.talkingPoints[g.key] || [];
+  const sc = g.status === 'final' ? '<span class="score">' + g.homePts + ' - ' + g.awayPts + '</span>' : '';
+  return '<a class="card" href="#game=' + encodeURIComponent(g.key) + '">'
+    + '<div class="meta">' + esc(g.time || '時刻未定') + (g.venue ? '・' + esc(g.venue) : '') + '</div>'
+    + '<div class="match">' + clubLabel(g.home) + '<span class="meta">vs</span>' + clubLabel(g.away) + sc + '</div>'
+    + (tp.length ? '<ul class="talk">' + tp.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '')
+    + '</a>';
+}
+
+/* ---------- 今週（R5・R6） ---------- */
+function viewWeek() {
+  const from = today(), to = addDays(from, 6);
+  const list = S.data.games.filter((g) => g.date >= from && g.date <= to && (isTop(g.home) || isTop(g.away)));
+  let h = '<h2>今週の上位10の試合</h2><p class="note">' + md(from) + '〜' + md(to) + '</p>';
+  if (!list.length) {
+    const next = S.data.games.find((g) => g.date > to && (isTop(g.home) || isTop(g.away)));
+    return h + '<p class="empty">この7日間、上位10の試合はありません。' + (next ? '次は' + md(next.date) : '') + '</p>';
+  }
+  let cur = '';
+  for (const g of list) {
+    if (g.date !== cur) { cur = g.date; h += '<div class="day">' + md(g.date) + '</div>'; }
+    h += gameCard(g);
+  }
+  return h;
+}
+
+/* ---------- 試合の詳細 ---------- */
+function compareTables(a, b) {
+  const fa = S.data.factors[a], fb = S.data.factors[b];
+  let h = '';
+  if (fa && fb) {
+    const rows = [
+      ['勝敗', club(a).w + '-' + club(a).l, club(b).w + '-' + club(b).l],
+      ['直近10試合', fa.last10, fb.last10],
+      ['連勝・連敗', streakPlain(fa.streak), streakPlain(fb.streak)],
+      ['残り試合（うち上位10）', fa.remaining + '（' + fa.remainingVsTop + '）', fb.remaining + '（' + fb.remainingVsTop + '）'],
+      ['残り相手の平均勝率', f3(fa.remainingOppWinPct), f3(fb.remainingOppWinPct)],
+      ['番狂わせの相手との残り', fa.upsetRiskGames, fb.upsetRiskGames],
+      ['見込みの勝率との差', sgn(fa.expectedWinPctGap, 3), sgn(fb.expectedWinPctGap, 3)],
+    ];
+    h += '<h3>要因</h3><div class="scroll"><table><tr><th></th><th class="n">' + esc(club(a).short) + '</th><th class="n">' + esc(club(b).short) + '</th></tr>'
+      + rows.map((r) => '<tr><td>' + esc(r[0]) + '</td><td class="n">' + esc(r[1]) + '</td><td class="n">' + esc(r[2]) + '</td></tr>').join('') + '</table></div>';
+  }
+  h += '<h3>指標</h3><div class="scroll"><table><tr><th></th><th class="n">' + esc(club(a).short) + '</th><th class="n">' + esc(club(b).short) + '</th></tr>';
+  for (const d of S.defs) {
+    const x = indVal(d, a), y = indVal(d, b);
+    let ca = '', cb = '';
+    if (x.score !== null && y.score !== null && x.score !== y.score) {
+      const aBetter = d.better === 'low' ? x.score < y.score : x.score > y.score;
+      ca = aBetter ? 'better' : 'worse'; cb = aBetter ? 'worse' : 'better';
+    }
+    h += '<tr><td>' + esc(d.label) + '</td><td class="n ' + ca + '">' + esc(x.text) + '</td><td class="n ' + cb + '">' + esc(y.text) + '</td></tr>';
+  }
+  return h + '</table></div><p class="note">太字はその指標で上回っている側</p>';
+}
+const streakPlain = (s) => (!s ? '—' : s[0] === 'W' ? s.slice(1) + '連勝' : s.slice(1) + '連敗');
+const streakText = (s) => esc(streakPlain(s));
+
+function seriesText(a, b) {
+  const vs = S.data.games.filter((g) => (g.home === a && g.away === b) || (g.home === b && g.away === a));
+  const fin = vs.filter((g) => g.status === 'final');
+  const w = fin.filter((g) => won(g, a)).length;
+  return '今季の対戦: ' + esc(club(a).short) + 'の' + w + '勝' + (fin.length - w) + '敗。残りの直接対決 ' + (vs.length - fin.length) + '試合';
+}
+
+function viewGame(key) {
+  const g = S.data.games.find((x) => String(x.key) === String(key));
+  if (!g) return '<a class="back" href="#week">← 今週</a><p class="empty">この試合は見つかりません。</p>';
+  const tp = S.data.talkingPoints[g.key] || [];
+  return '<a class="back" href="javascript:history.back()">← 戻る</a>'
+    + '<h2>' + esc(club(g.home).short) + ' vs ' + esc(club(g.away).short) + '</h2>'
+    + '<p class="meta">' + md(g.date) + ' ' + esc(g.time) + (g.venue ? '・' + esc(g.venue) : '') + (g.status === 'final' ? '・<span class="num">' + g.homePts + ' - ' + g.awayPts + '</span>' : '') + '</p>'
+    + '<p>' + seriesText(g.home, g.away) + '</p>'
+    + (tp.length ? '<h3>話の種</h3><ul class="talk">' + tp.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '')
+    + compareTables(g.home, g.away)
+    + '<p><a class="btn" href="' + esc(g.url) + '" target="_blank" rel="noopener">公式の試合詳細を開く</a></p>';
+}
+
+/* ---------- 上位10（R1） ---------- */
+function viewTop() {
+  let h = '<h2>上位10（東西を合わせた勝率順）</h2><div class="scroll"><table><tr><th class="n">順位</th><th>クラブ</th><th class="n">勝敗</th><th class="n">ネット</th><th class="n">直近10</th></tr>';
+  for (const id of S.data.top) {
+    const c = club(id), f = S.data.factors[id] || {}, net = (S.data.indicators[id] || {}).netRtg;
+    h += '<tr><td class="n">' + c.rankOverall + '</td><td><a class="rowlink" href="#club=' + id + '">' + esc(c.short) + '</a> <span class="meta">' + (c.conf === 'east' ? '東' : '西') + '</span></td><td class="n">' + c.w + '-' + c.l + '</td><td class="n">' + (typeof net === 'number' ? sgn(net, 1) : '—') + '</td><td class="n">' + esc(f.last10 || '—') + '</td></tr>';
+  }
+  return h + '</table></div>';
+}
+
+/* ---------- クラブの詳細（R4） ---------- */
+function viewClub(id) {
+  id = Number(id);
+  const c = club(id), f = S.data.factors[id];
+  if (!f || !isTop(id)) return '<a class="back" href="#top">← 上位10</a><p class="empty">上位10のクラブではありません。</p>';
+  const mine = S.data.games.filter((g) => g.home === id || g.away === id);
+  const t = today();
+  const filt = S.clubFilter;
+  const shown = mine.filter((g) => filt === 'all' || (filt === 'done' ? g.status === 'final' : g.status !== 'final'));
+  let h = '<a class="back" href="#top">← 上位10</a><h2>' + esc(c.name) + '</h2>'
+    + '<p><span class="num">' + c.w + '-' + c.l + '</span>　全体' + c.rankOverall + '位　直近10 ' + esc(f.last10) + '　' + streakText(f.streak) + '</p>'
+    + '<p><a class="btn" href="#compare=' + id + ',' + (S.data.top.find((x) => x !== id)) + '">ほかのクラブと比べる</a></p>'
+    + '<h3>要因</h3><ul class="talk">'
+    + '<li>残り' + f.remaining + '試合（ホーム' + f.remainingHome + '・アウェー' + f.remainingAway + '）。うち上位10との対戦 ' + f.remainingVsTop + '試合、残り相手の平均勝率 ' + f3(f.remainingOppWinPct) + '</li>'
+    + '<li>直接対決の残り: ' + (f.headToHead.filter((x) => x.left).map((x) => esc(club(x.opp).short) + ' ' + x.left).join('、') || 'なし') + '</li>'
+    + '<li>番狂わせの相手との残り: ' + f.upsetRiskGames + '試合' + (f.upsetOpps.length ? '（' + f.upsetOpps.map((o) => esc(club(o).short)).join('、') + '）' : '') + '</li>'
+    + '<li>調子: 直近10試合 ' + esc(f.last10) + '、' + streakText(f.streak) + '</li>'
+    + '<li>得失点差から見込む勝率 ' + f3(f.expectedWinPct) + '、実際との差 ' + sgn(f.expectedWinPctGap, 3) + '</li></ul>'
+    + '<h3>全' + mine.length + '試合</h3><div class="seg" role="group" aria-label="試合の絞り込み">'
+    + [['all', '全部'], ['done', '済み'], ['left', '残り']].map(([k, l]) => '<button data-filter="' + k + '" aria-pressed="' + (filt === k) + '">' + l + '</button>').join('') + '</div>';
+  let lined = false;
+  h += '<div id="clubgames">';
+  for (const g of shown) {
+    if (!lined && g.date >= t) { h += '<div class="today-line" id="todayline"><span>今日 ' + md(t) + '</span></div>'; lined = true; }
+    const opp = g.home === id ? g.away : g.home;
+    const res = g.status === 'final' ? (won(g, id) ? '<span class="res w">勝</span>' : '<span class="res l">敗</span>') : '';
+    h += '<a class="card" href="#game=' + encodeURIComponent(g.key) + '"><div class="meta">' + md(g.date) + ' ' + esc(g.time) + '・' + (g.home === id ? 'ホーム' : 'アウェー') + '</div>'
+      + '<div class="match">' + res + '<span>vs</span>' + clubLabel(opp)
+      + (g.status === 'final' ? '<span class="score">' + (g.home === id ? g.homePts + ' - ' + g.awayPts : g.awayPts + ' - ' + g.homePts) + '</span>' : '') + '</div></a>';
+  }
+  if (!lined && filt !== 'done') h += '<div class="today-line" id="todayline"><span>今日 ' + md(t) + '</span></div>';
+  return h + '</div>';
+}
+
+/* ---------- クラブの比較（R16） ---------- */
+function viewCompare(arg) {
+  const ids = String(arg).split(',').map(Number).filter((x) => isTop(x)).slice(0, 2);
+  while (ids.length < 2) ids.push(S.data.top.find((x) => !ids.includes(x)));
+  const [a, b] = ids;
+  const pick = (side, sel, other) => '<div class="picks" role="group" aria-label="' + side + '">' + S.data.top.map((id) =>
+    '<button data-pick="' + side + '" data-id="' + id + '" aria-pressed="' + (id === sel) + '"' + (id === other ? ' disabled' : '') + '>' + esc(club(id).short) + '</button>').join('') + '</div>';
+  const next = S.data.games.find((g) => g.status !== 'final' && ((g.home === a && g.away === b) || (g.home === b && g.away === a)));
+  const tp = next ? S.data.talkingPoints[next.key] || [] : [];
+  return '<a class="back" href="#club=' + a + '">← ' + esc(club(a).short) + '</a><h2>クラブの比較</h2>'
+    + '<p class="note">1つ目</p>' + pick('a', a, b) + '<p class="note">2つ目</p>' + pick('b', b, a)
+    + '<h3>' + esc(club(a).short) + ' と ' + esc(club(b).short) + '</h3><p>' + seriesText(a, b) + '</p>'
+    + (next ? '<p class="note">次の対戦: <a href="#game=' + encodeURIComponent(next.key) + '">' + md(next.date) + '</a></p>' : '')
+    + (tp.length ? '<ul class="talk">' + tp.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '')
+    + compareTables(a, b);
+}
+
+/* ---------- 指標（R8・R9） ---------- */
+function viewStats() {
+  const defs = S.defs;
+  const s = S.sort;
+  let rows = S.data.top.slice();
+  if (s) {
+    const d = defs.find((x) => x.id === s.id);
+    if (d) rows.sort((x, y) => { const a = indVal(d, x).score, b = indVal(d, y).score; if (a === null) return 1; if (b === null) return -1; return s.dir === 'desc' ? b - a : a - b; });
+  }
+  let h = '<h2>指標</h2>' + coverNote() + '<p class="note">列の名前を押すと並べ替えます。指標は indicators.json で足し引きできます</p><div class="scroll"><table id="stats"><tr><th>クラブ</th>'
+    + defs.map((d) => '<th class="n"><button data-sort="' + esc(d.id) + '"' + (s && s.id === d.id ? ' aria-sort="' + (s.dir === 'desc' ? 'descending' : 'ascending') + '"' : '') + '>' + esc(d.label) + (s && s.id === d.id ? (s.dir === 'desc' ? ' ▼' : ' ▲') : '') + '</button></th>').join('') + '</tr>';
+  for (const id of rows) {
+    h += '<tr><td><a class="rowlink" href="#club=' + id + '">' + esc(club(id).short) + '</a></td>' + defs.map((d) => '<td class="n">' + esc(indVal(d, id).text) + '</td>').join('') + '</tr>';
+  }
+  return h + '</table></div>';
+}
+
+/* 試合の記録がそろっていないときの断り（初回は1日40試合ずつ取る） */
+function coverNote() {
+  const c = S.data.boxCoverage;
+  if (!c || c.withBox >= c.finals) return '';
+  return '<p class="stale">済んだ' + c.finals + '試合のうち' + c.withBox + '試合の記録から計算しています（残りは数日で取り込みます）</p>';
+}
+
+/* ---------- 勝因（R10） ---------- */
+function viewWin() {
+  const wf = S.data.winFactors || {};
+  const list = S.defs.filter((d) => wf[d.id] && wf[d.id].rate !== null).map((d) => ({ d, r: wf[d.id] })).sort((a, b) => b.r.rate - a.r.rate);
+  let h = '<h2>勝因</h2>' + coverNote() + '<p class="note">上位8同士の' + (S.data.winFactorGames || 0) + '試合で、勝ったクラブがその指標で上回った割合</p>';
+  if (!list.length) return h + '<p class="empty">まだ上位8同士の済んだ試合がありません。</p>';
+  h += '<p>' + esc(list[0].d.label) + 'で上回ったクラブが、' + Math.round(list[0].r.rate * 100) + '%の試合で勝っています。</p>';
+  for (const { d, r } of list) {
+    h += '<div class="bar"><span>' + esc(d.label) + '</span><span class="track"><span class="fill" style="display:block;width:' + Math.round(r.rate * 100) + '%"></span></span><span class="num">' + Math.round(r.rate * 100) + '%</span></div>';
+  }
+  return h;
+}
+
+/* ---------- 切り替え ---------- */
+function route() {
+  if (!S.data) return;
+  let hash = 'week';
+  try { hash = decodeURIComponent(location.hash.slice(1)) || 'week'; } catch (e) { hash = 'week'; }
+  const [k, v] = hash.split('=');
+  const tabOf = { week: 'week', game: 'week', top: 'top', club: 'top', compare: 'top', stats: 'stats', win: 'win' };
+  const views = { week: viewWeek, top: viewTop, stats: viewStats, win: viewWin, game: () => viewGame(v), club: () => viewClub(v), compare: () => viewCompare(v) };
+  const fn = views[k] || viewWeek;
+  $('#main').innerHTML = fn();
+  for (const a of document.querySelectorAll('#tabs a')) { if (a.dataset.v === (tabOf[k] || 'week')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  if (k === 'club') { const t = $('#todayline'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'center' }); } else window.scrollTo(0, 0);
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.sort) {
+    const d = S.defs.find((x) => x.id === t.dataset.sort);
+    const first = d && d.better === 'low' ? 'asc' : 'desc';
+    S.sort = S.sort && S.sort.id === t.dataset.sort ? { id: t.dataset.sort, dir: S.sort.dir === 'desc' ? 'asc' : 'desc' } : { id: t.dataset.sort, dir: first };
+    route();
+  } else if (t.dataset.filter) { S.clubFilter = t.dataset.filter; route(); }
+  else if (t.dataset.pick) {
+    let raw = '';
+    try { raw = decodeURIComponent(location.hash); } catch (e) { raw = ''; }
+    const cur = String(raw.split('=')[1] || '').split(',');
+    cur[t.dataset.pick === 'a' ? 0 : 1] = t.dataset.id;
+    location.hash = '#compare=' + cur.join(',');
+  } else if (t.id === 'reload') load();
+});
+window.addEventListener('hashchange', route);
+
+async function load() {
+  $('#main').innerHTML = '<p class="empty">読み込み中…</p>';
+  try {
+    const [d, defs] = await Promise.all(['data.json', 'indicators.json'].map((f) => fetch(f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f); return r.json(); })));
+    start(d, defs);
+  } catch (e) {
+    $('#asof').textContent = 'データを読み込めませんでした';
+    $('#main').innerHTML = '<p class="error">データを読み込めませんでした。電波の届く所で、もう一度読み込んでください。</p><p><button class="btn" id="reload">再読み込み</button></p>';
+  }
+}
+function start(d, defs) {
+  d.clubById = Object.fromEntries(d.clubs.map((c) => [c.id, c]));
+  S.data = d; S.defs = Array.isArray(defs) ? defs : [];
+  header();
+  route();
+}
+window.BC = { start, route, S };
+if (!window.BC_NO_AUTOLOAD) load();
+</script>
+</body>
+</html>

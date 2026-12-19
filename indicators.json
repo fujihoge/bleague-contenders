@@ -1,0 +1,135 @@
+[
+  {
+    "id": "netRtg",
+    "label": "ネットレーティング",
+    "group": "総合",
+    "type": "formula",
+    "expr": "100 * (PTS - OPP_PTS) / POSS",
+    "better": "high",
+    "digits": 1
+  },
+  {
+    "id": "offRtg",
+    "label": "攻撃レーティング",
+    "group": "総合",
+    "type": "formula",
+    "expr": "100 * PTS / POSS",
+    "better": "high",
+    "digits": 1
+  },
+  {
+    "id": "defRtg",
+    "label": "守備レーティング",
+    "group": "総合",
+    "type": "formula",
+    "expr": "100 * OPP_PTS / POSS",
+    "better": "low",
+    "digits": 1
+  },
+  {
+    "id": "pace",
+    "label": "ペース",
+    "group": "総合",
+    "type": "formula",
+    "expr": "POSS / GAMES",
+    "better": "high",
+    "digits": 1
+  },
+  {
+    "id": "efg",
+    "label": "eFG%",
+    "group": "攻撃の4ファクター",
+    "type": "formula",
+    "expr": "100 * (FGM + 0.5 * 3PM) / FGA",
+    "better": "high",
+    "digits": 1
+  },
+  {
+    "id": "tov",
+    "label": "TOV%",
+    "group": "攻撃の4ファクター",
+    "type": "formula",
+    "expr": "100 * TO / (FGA + 0.44 * FTA + TO)",
+    "better": "low",
+    "digits": 1
+  },
+  {
+    "id": "orb",
+    "label": "ORB%",
+    "group": "攻撃の4ファクター",
+    "type": "formula",
+    "expr": "100 * OR / (OR + OPP_DR)",
+    "better": "high",
+    "digits": 1
+  },
+  {
+    "id": "ftr",
+    "label": "FTレート",
+    "group": "攻撃の4ファクター",
+    "type": "formula",
+    "expr": "100 * FTA / FGA",
+    "better": "high",
+    "digits": 1
+  },
+  {
+    "id": "oppEfg",
+    "label": "相手eFG%",
+    "group": "守備の4ファクター",
+    "type": "formula",
+    "expr": "100 * (OPP_FGM + 0.5 * OPP_3PM) / OPP_FGA",
+    "better": "low",
+    "digits": 1
+  },
+  {
+    "id": "oppTov",
+    "label": "相手TOV%",
+    "group": "守備の4ファクター",
+    "type": "formula",
+    "expr": "100 * OPP_TO / (OPP_FGA + 0.44 * OPP_FTA + OPP_TO)",
+    "better": "high",
+    "digits": 1
+  },
+  {
+    "id": "drb",
+    "label": "DRB%",
+    "group": "守備の4ファクター",
+    "type": "formula",
+    "expr": "100 * DR / (DR + OPP_OR)",
+    "better": "high",
+    "digits": 1
+  },
+  {
+    "id": "oppFtr",
+    "label": "相手FTレート",
+    "group": "守備の4ファクター",
+    "type": "formula",
+    "expr": "100 * OPP_FTA / OPP_FGA",
+    "better": "low",
+    "digits": 1
+  },
+  {
+    "id": "close",
+    "label": "接戦（5点差以内）",
+    "group": "勝ち方",
+    "type": "record",
+    "where": "abs(margin) <= 5",
+    "better": "high"
+  },
+  {
+    "id": "vsTop",
+    "label": "上位10との対戦",
+    "group": "勝ち方",
+    "type": "record",
+    "where": "vsTop == 1",
+    "better": "high"
+  },
+  {
+    "id": "threeVar",
+    "label": "3P%のぶれ",
+    "group": "勝ち方",
+    "type": "spread",
+    "expr": "100 * 3PM / 3PA",
+    "better": "low",
+    "digits": 1
+  }
+]
