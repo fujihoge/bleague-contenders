@@ -223,7 +223,7 @@ nav.tabs a[aria-current="page"] { color: var(--accent); font-weight: 600; border
 'use strict';
 /* データは同じフォルダの data.json と indicators.json。表示は URL の # で切り替える（#week #top #stats #win #game= #club= #compare=） */
 const STALE_HOURS = 36;
-const S = { data: null, defs: [], sort: null, clubFilter: 'all', statsGroup: '総合', openPicker: null };
+const S = { data: null, defs: [], sort: null, clubFilter: 'all', clubTopOnly: false, statsGroup: '総合', openPicker: null };
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DAY = 86400000;
@@ -582,7 +582,10 @@ function viewClub(id) {
   const mine = S.data.games.filter((g) => g.home === id || g.away === id);
   const t = today();
   const filt = S.clubFilter;
-  const shown = mine.filter((g) => filt === 'all' || (filt === 'done' ? g.status === 'final' : g.status !== 'final'));
+  /* 「上位10との試合だけ」は、全部・済み・残りのどれとも組み合わせられる（2026-12-20 本人の頼み） */
+  const topOnly = S.clubTopOnly;
+  const shown = mine.filter((g) => (filt === 'all' || (filt === 'done' ? g.status === 'final' : g.status !== 'final'))
+    && (!topOnly || isTop(g.home === id ? g.away : g.home)));
   const net = (S.data.indicators[id] || {}).netRtg;
   const h2hLeft = f.headToHead.filter((x) => x.left).map((x) => esc(club(x.opp).short) + ' ' + x.left).join('、') || 'なし';
   let h = '<a class="back" href="#top">← 上位10</a><h2>' + esc(c.name) + '</h2>'
@@ -599,8 +602,10 @@ function viewClub(id) {
     + '<li>得失点差から見込む勝率 ' + f3(f.expectedWinPct) + '（実際との差 ' + sgn(f.expectedWinPctGap, 3) + '）</li></ul>'
     + '<h3>全' + mine.length + '試合</h3><div class="seg" role="group" aria-label="試合の絞り込み">'
     + [['all', '全部'], ['done', '済み'], ['left', '残り']].map(([k, l]) => '<button data-filter="' + k + '" aria-pressed="' + (filt === k) + '">' + l + '</button>').join('')
+    + '<button data-top-only="1" aria-pressed="' + topOnly + '">上位10との試合だけ</button>'
     + (filt !== 'done' ? '<button class="jump-btn" id="jump-today">今日の位置へ ↓</button>' : '')
-    + '</div>';
+    + '</div>'
+    + '<p class="meta">' + shown.length + '試合を表示' + (topOnly ? '（上位10との試合だけ）' : '') + '</p>';
   let lined = false;
   h += '<div id="clubgames">';
   for (const g of shown) {
@@ -773,6 +778,9 @@ document.addEventListener('click', (e) => {
     route();
   } else if (t.dataset.sgroup) {
     S.statsGroup = t.dataset.sgroup;
+    route();
+  } else if (t.dataset.topOnly) {
+    S.clubTopOnly = !S.clubTopOnly;
     route();
   } else if (t.dataset.filter) {
     S.clubFilter = t.dataset.filter;
