@@ -179,6 +179,28 @@ nav.tabs a[aria-current="page"] { color: var(--accent); font-weight: 600; border
   .kpi-grid { grid-template-columns: repeat(4, 1fr); }
   .top-wf-grid { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* グラフの欄（2026-12-20 本人の頼み）: 色は monolith-lime の変数だけ。3P=accent、2P=info、FT=warn、TOV=bad */
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--sp-4); margin-top: var(--sp-3); }
+.chart-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-4); }
+.chart-card h4 { margin: 0 0 var(--sp-3); font-size: var(--fs-md); color: var(--ink); }
+.donut-row { display: flex; align-items: center; gap: var(--sp-4); }
+.donut { width: 128px; height: 128px; flex: none; }
+.donut circle { fill: none; }
+.donut .track { stroke: var(--sunk); }
+.seg-3 { stroke: var(--accent); background: var(--accent); }
+.seg-2 { stroke: var(--info); background: var(--info); }
+.seg-ft { stroke: var(--warn); background: var(--warn); }
+.seg-to { stroke: var(--bad); background: var(--bad); }
+.chart-legend { display: grid; grid-template-columns: auto auto auto; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-sm); color: var(--muted); align-content: start; }
+.chart-legend .h { color: var(--ink); font-weight: 600; }
+.chart-legend .n { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: var(--r-pill); margin-right: var(--sp-2); vertical-align: middle; }
+.stack { display: flex; height: 28px; border-radius: var(--r-sm); overflow: hidden; background: var(--sunk); }
+.stack span { display: block; height: 100%; min-width: 0; }
+.stack-row { margin-bottom: var(--sp-3); }
+.stack-row .lbl { display: flex; justify-content: space-between; font-size: var(--fs-sm); color: var(--ink); margin-bottom: var(--sp-1); }
+.stack-key { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); color: var(--muted); margin-top: var(--sp-2); }
 </style>
 </head>
 <body>
@@ -313,6 +335,54 @@ function colHeatClass(val, sortedVals, better) {
   if (norm >= 0.4) return 'hm-3';
   if (norm >= 0.2) return 'hm-2';
   return 'hm-1';
+}
+
+
+/* ---------- グラフの欄（2026-12-20 本人の頼み）。詳細スタッツ（1試合平均）から描く ---------- */
+const pc = (x, t) => (t > 0 ? (100 * x) / t : 0);
+/* 試投の内訳（外の輪）と成功の内訳（内の輪）。どちらも3P・2P・FTの3つで100% */
+function donutChart(ds, name) {
+  const att = [['seg-3', '3P', ds.fg3a], ['seg-2', '2P', ds.fg2a], ['seg-ft', 'FT', ds.fta]];
+  const mk = [['seg-3', '3P', ds.fg3m], ['seg-2', '2P', ds.fg2m], ['seg-ft', 'FT', ds.ftm]];
+  const tA = att.reduce((t, x) => t + (x[2] || 0), 0), tM = mk.reduce((t, x) => t + (x[2] || 0), 0);
+  const ring = (parts, total, r, w) => {
+    const c = 2 * Math.PI * r;
+    let off = 0, out = '<circle class="track" cx="64" cy="64" r="' + r + '" stroke-width="' + w + '"></circle>';
+    for (const [cls, , v] of parts) {
+      const len = (pc(v || 0, total) / 100) * c;
+      out += '<circle class="' + cls + '" cx="64" cy="64" r="' + r + '" stroke-width="' + w + '" stroke-dasharray="' + len.toFixed(2) + ' ' + (c - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 64 64)"></circle>';
+      off += len;
+    }
+    return out;
+  };
+  const svg = '<svg class="donut" viewBox="0 0 128 128" role="img" aria-label="' + esc(name) + 'の試投と成功の内訳">'
+    + ring(att, tA, 54, 16) + ring(mk, tM, 33, 14) + '</svg>';
+  const legend = '<div class="chart-legend"><span class="h"></span><span class="h n">試投</span><span class="h n">成功</span>'
+    + att.map(([cls, l, v], i) => '<span><span class="dot ' + cls + '"></span>' + l + '</span><span class="n">' + pc(v || 0, tA).toFixed(0) + '%</span><span class="n">' + pc(mk[i][2] || 0, tM).toFixed(0) + '%</span>').join('')
+    + '</div>';
+  return '<div class="chart-card"><h4>' + esc(name) + '</h4><div class="donut-row">' + svg + legend + '</div><p class="note">外の輪が試投、内の輪が成功の内訳</p></div>';
+}
+/* ポゼッションの使い方: 3P試投・2P試投・FT試投×0.44・TOV の合計を100%とした割合（ポゼッションの推定と同じ数え方） */
+const POSS_PARTS = [['seg-3', '3P試投'], ['seg-2', '2P試投'], ['seg-ft', 'FT（×0.44）'], ['seg-to', 'TOV']];
+function possParts(ds) {
+  const v = [ds.fg3a || 0, ds.fg2a || 0, 0.44 * (ds.fta || 0), ds.tov || 0];
+  const t = v.reduce((x, y) => x + y, 0);
+  return v.map((x) => pc(x, t));
+}
+function possBars(rows) {
+  return '<div class="chart-card"><h4>ポゼッションの使い方</h4>'
+    + rows.map(([name, ds]) => {
+      const p = possParts(ds);
+      return '<div class="stack-row"><div class="lbl"><span>' + esc(name) + '</span><span class="meta">' + POSS_PARTS.map((x, i) => x[1].replace('（×0.44）', '') + ' ' + p[i].toFixed(0) + '%').join('・') + '</span></div>'
+        + '<div class="stack" role="img" aria-label="' + esc(name) + 'のポゼッションの使い方">' + POSS_PARTS.map((x, i) => '<span class="' + x[0] + '" style="width:' + p[i].toFixed(1) + '%"></span>').join('') + '</div></div>';
+    }).join('')
+    + '<div class="stack-key">' + POSS_PARTS.map(([c, l]) => '<span><span class="dot ' + c + '"></span>' + l + '</span>').join('') + '</div>'
+    + '<p class="note">3P試投・2P試投・FT試投×0.44・TOV の合計を100%にした割合（ポゼッション数の推定と同じ数え方）</p></div>';
+}
+function chartsSection(a, b, da, db) {
+  const na = club(a).short, nb = club(b).short;
+  return '<div class="subhead"><h3>グラフ（1試合平均から）</h3></div><div class="charts">'
+    + donutChart(da, na) + donutChart(db, nb) + possBars([[na, da], [nb, db]]) + '</div>';
 }
 
 /* ---------- 共通の表示 ---------- */
@@ -460,6 +530,7 @@ function compareTables(a, b) {
     + cmpRow('アシスト（AST）', n1(da.ast), n1(db.ast), nv(da.ast), nv(db.ast), 'high', dd(da.ast, db.ast, 1), 2.0)
     + '</table></div>';
   if (da.astGames < da.games || db.astGames < db.games) h += '<p class="note">アシストは、取り直しの済んだ試合の記録だけから計算しています（1〜2週間ほどでそろいます）</p>';
+  h += chartsSection(a, b, da, db);
   return h;
 }
 
