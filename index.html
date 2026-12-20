@@ -201,6 +201,26 @@ nav.tabs a[aria-current="page"] { color: var(--accent); font-weight: 600; border
 .stack-row { margin-bottom: var(--sp-3); }
 .stack-row .lbl { display: flex; justify-content: space-between; font-size: var(--fs-sm); color: var(--ink); margin-bottom: var(--sp-1); }
 .stack-key { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); color: var(--muted); margin-top: var(--sp-2); }
+
+/* 選手（2026-12-20 本人の頼み）。得点の分布の横棒は accent と info を交互に、その他は neutral */
+.pdist { display: flex; height: 28px; border-radius: var(--r-sm); overflow: hidden; background: var(--sunk); margin: var(--sp-2) 0; }
+.pdist span { display: block; height: 100%; min-width: 0; border-right: 1px solid var(--ground); }
+.pdist .pa { background: var(--accent); }
+.pdist .pb { background: var(--info); }
+.pdist .po { background: var(--neutral); }
+.pkey { display: grid; grid-template-columns: auto 1fr auto auto; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-sm); color: var(--muted); align-items: center; }
+.pkey .nm { color: var(--ink); }
+.pkey .n { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pkey i { display: inline-block; width: 10px; height: 10px; border-radius: var(--r-pill); }
+.pkey i.pa { background: var(--accent); }
+.pkey i.pb { background: var(--info); }
+.pkey i.po { background: var(--neutral); }
+.pw-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--sp-4); margin: var(--sp-3) 0; }
+.pw-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-4); }
+.pw-card .big { font-size: var(--fs-xl); font-weight: 700; color: var(--ink); }
+.pw-card .sub { font-size: var(--fs-sm); color: var(--muted); margin-top: var(--sp-2); }
+.pos { color: var(--ok); }
+.neg { color: var(--bad); }
 </style>
 </head>
 <body>
@@ -383,6 +403,56 @@ function chartsSection(a, b, da, db) {
   const na = club(a).short, nb = club(b).short;
   return '<div class="subhead"><h3>グラフ（1試合平均から）</h3></div><div class="charts">'
     + donutChart(da, na) + donutChart(db, nb) + possBars([[na, da], [nb, db]]) + '</div>';
+}
+
+
+/* ---------- 選手（2026-12-20 本人の頼み: ±の貢献、平均得点のチーム内分布） ---------- */
+const pmText = (x) => (typeof x === 'number' ? (x > 0 ? '+' : '') + (Number.isInteger(x) ? x : x.toFixed(1)) : '—');
+const pmCls = (x) => (typeof x === 'number' ? (x > 0 ? 'pos' : x < 0 ? 'neg' : '') : '');
+function playerNote() {
+  const c = S.data.boxCoverage;
+  if (!c || typeof c.withPlayers !== 'number' || c.withPlayers >= c.finals) return '';
+  const more = c.pendingPlayers > 0 ? '（残りは1日40試合ずつ取り込みます）' : '（残りの' + (c.finals - c.withPlayers) + '試合は選手の記録が取れていません）';
+  return '<p class="info-note">選手の記録は、済んだ' + c.finals + '試合のうち' + c.withPlayers + '試合の分です' + more + '</p>';
+}
+/* クラブの詳細: 平均得点のチーム内の分布（上位7人＋その他）と、選手の表 */
+function clubPlayersSection(id) {
+  const list = (S.data.clubPlayers && S.data.clubPlayers[id]) || [];
+  let h = '<h3>選手</h3>' + playerNote();
+  if (!list.length) return h + '<p class="empty">選手の記録がまだありません。</p>';
+  const total = list.reduce((t, p) => t + p.pts * p.games, 0);
+  const share = (p) => (total > 0 ? (100 * p.pts * p.games) / total : 0);
+  const main = list.slice(0, 7), rest = list.slice(7);
+  const restShare = rest.reduce((t, p) => t + share(p), 0);
+  const segs = main.map((p, i) => ({ cls: i % 2 ? 'pb' : 'pa', name: p.name, pts: p.pts, sh: share(p) }));
+  if (rest.length) segs.push({ cls: 'po', name: 'その他' + rest.length + '人', pts: null, sh: restShare });
+  h += '<p class="note">平均得点のチーム内の分布（シーズンの得点に占める割合）</p>'
+    + '<div class="pdist" role="img" aria-label="平均得点のチーム内の分布">' + segs.map((x) => '<span class="' + x.cls + '" style="width:' + x.sh.toFixed(1) + '%"></span>').join('') + '</div>'
+    + '<div class="pkey">' + segs.map((x) => '<i class="' + x.cls + '"></i><span class="nm">' + esc(x.name) + '</span><span class="n">' + (x.pts === null ? '' : x.pts.toFixed(1) + '点') + '</span><span class="n">' + x.sh.toFixed(0) + '%</span>').join('') + '</div>';
+  h += '<div class="scroll"><table class="sticky-col" id="players"><tr><th>選手</th><th class="n">試合</th><th class="n">出場</th><th class="n">得点</th><th class="n">±</th><th class="n">±/40分</th><th class="n">EFF</th></tr>'
+    + list.map((p) => '<tr><td>' + esc(p.name) + '</td><td class="n">' + p.games + '</td><td class="n">' + p.min.toFixed(1) + '</td><td class="n">' + p.pts.toFixed(1) + '</td><td class="n ' + pmCls(p.pm) + '">' + pmText(p.pm) + '</td><td class="n ' + pmCls(p.pm40) + '">' + pmText(p.pm40) + '</td><td class="n">' + p.eff.toFixed(1) + '</td></tr>').join('')
+    + '</table></div><p class="note">出場・得点・EFF は出た試合の平均。± は出場中の得失点差の合計で、±/40分 は40分あたりにならした値（±/40分 は出場の合計が60分以上の選手だけ）</p>';
+  return h;
+}
+/* 勝因: 選手から見た勝因（得点の散らばり、±の上位） */
+function playerWinSection() {
+  const pw = S.data.playerWin;
+  let h = '<h3>選手から見た勝因</h3>' + playerNote();
+  if (!pw || !pw.games) return h + '<p class="empty">上位10同士の試合で、選手の記録がまだありません。</p>';
+  const pct = (r) => (r && r.rate !== null ? Math.round(r.rate * 100) + '%' : '—');
+  h += '<p class="note">上位10同士の' + pw.games + '試合から</p><div class="pw-cards">'
+    + '<div class="pw-card"><div class="meta">得点が散らばったほうが勝った割合</div><div class="big">' + pct(pw.spreadWins) + '</div>'
+    + '<div class="sub">トップの選手の得点の割合が低いほう（' + (pw.spreadWins ? pw.spreadWins.n : 0) + '試合）。平均は 勝者 ' + (pw.winnerTopShare === null ? '—' : pw.winnerTopShare.toFixed(1) + '%') + ' ／ 敗者 ' + (pw.loserTopShare === null ? '—' : pw.loserTopShare.toFixed(1) + '%') + '（' + pw.compared + '試合）</div></div>'
+    + '<div class="pw-card"><div class="meta">得点源が多いほうが勝った割合</div><div class="big">' + pct(pw.moreScorersWins) + '</div>'
+    + '<div class="sub">実質の得点源の数（得点がどれだけ多くの選手に分かれたか。' + (pw.moreScorersWins ? pw.moreScorersWins.n : 0) + '試合）。平均は 勝者 ' + (pw.winnerScorers === null ? '—' : pw.winnerScorers.toFixed(1)) + '人 ／ 敗者 ' + (pw.loserScorers === null ? '—' : pw.loserScorers.toFixed(1)) + '人</div></div>'
+    + '</div>';
+  const L = pw.pmLeaders || [];
+  h += '<p class="note">±の上位（上位10同士の試合で、出場中の得失点差を40分あたりに。出場の合計が' + pw.pmMinMinutes + '分以上の選手）</p>';
+  if (!L.length) return h + '<p class="empty">条件に合う選手がまだいません。</p>';
+  h += '<div class="scroll"><table class="sticky-col" id="pmleaders"><tr><th>選手</th><th>クラブ</th><th class="n">試合</th><th class="n">出場計</th><th class="n">±</th><th class="n">±/40分</th></tr>'
+    + L.map((p) => '<tr><td>' + esc(p.name) + '</td><td><a class="rowlink" href="#club=' + encodeURIComponent(p.club) + '">' + esc(club(p.club).short) + '</a></td><td class="n">' + p.games + '</td><td class="n">' + p.min.toFixed(0) + '分</td><td class="n ' + pmCls(p.pm) + '">' + pmText(p.pm) + '</td><td class="n ' + pmCls(p.pm40) + '">' + pmText(p.pm40) + '</td></tr>').join('')
+    + '</table></div>';
+  return h;
 }
 
 /* ---------- 共通の表示 ---------- */
@@ -600,6 +670,7 @@ function viewClub(id) {
     + '<li>上位10との直接対決残り: ' + h2hLeft + '</li>'
     + '<li>番狂わせ実績のある相手: ' + (f.upsetOpps.length ? f.upsetOpps.map((o) => esc(club(o).short)).join('、') : 'なし') + '</li>'
     + '<li>得失点差から見込む勝率 ' + f3(f.expectedWinPct) + '（実際との差 ' + sgn(f.expectedWinPctGap, 3) + '）</li></ul>'
+    + clubPlayersSection(id)
     + '<h3>全' + mine.length + '試合</h3><div class="seg" role="group" aria-label="試合の絞り込み">'
     + [['all', '全部'], ['done', '済み'], ['left', '残り']].map(([k, l]) => '<button data-filter="' + k + '" aria-pressed="' + (filt === k) + '">' + l + '</button>').join('')
     + '<button data-top-only="1" aria-pressed="' + topOnly + '">上位10との試合だけ</button>'
@@ -734,7 +805,7 @@ function viewWin() {
   const wf = S.data.winFactors || {};
   const all = S.defs.filter((d) => wf[d.id] && wf[d.id].rate !== null).map((d) => ({ d, r: wf[d.id] })).sort((a, b) => b.r.rate - a.r.rate);
   let h = '<h2>勝因</h2>' + coverNote() + '<p class="note">上位10同士の' + (S.data.winFactorGames || 0) + '試合で、勝ったクラブがその指標で上回った割合（縦線は50%基準）</p>';
-  if (!all.length) return h + '<p class="empty">まだ上位10同士の済んだ試合がありません。</p>';
+  if (!all.length) return h + '<p class="empty">まだ上位10同士の済んだ試合がありません。</p>' + playerWinSection();
   const factors = getTopWinFactors();
   const summaries = all.filter((x) => SUMMARY_WIN_IDS.has(x.d.id));
   const topFour = factors.slice(0, 4);
@@ -751,7 +822,7 @@ function viewWin() {
   if (summaries.length) {
     h += '<h3>総合レーティング（参考・結果指標）</h3>' + renderBars(summaries);
   }
-  return h;
+  return h + playerWinSection();
 }
 
 /* ---------- 切り替え ---------- */
@@ -823,7 +894,7 @@ async function load() {
 }
 function start(d, defs) {
   d.clubById = Object.fromEntries(d.clubs.map((c) => [c.id, c]));
-  d.indicators = d.indicators || {}; d.talkingPoints = d.talkingPoints || {}; d.factors = d.factors || {};
+  d.indicators = d.indicators || {}; d.talkingPoints = d.talkingPoints || {}; d.factors = d.factors || {}; d.clubPlayers = d.clubPlayers || {};
   S.data = d; S.defs = Array.isArray(defs) ? defs : [];
   header();
   route();
