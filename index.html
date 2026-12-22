@@ -455,6 +455,19 @@ function playerWinSection() {
   return h;
 }
 
+/* 途中から取り始めた項目を使う指標（定義の since）の断り書きと、定義の note の説明 */
+function sinceNote(defs) {
+  const late = defs.filter((d) => d && d.since);
+  if (!late.length) return '';
+  const c = S.data.boxCoverage || {};
+  const done = typeof c.pendingPlayers === 'number' ? c.finals - c.pendingPlayers : null;
+  const head = done !== null && c.pendingPlayers > 0
+    ? '<p class="info-note">' + late.map((d) => esc(d.label)).join('・') + 'は ' + esc(late[0].since) + ' から取り始めた項目です。いまは済んだ' + c.finals + '試合のうち' + done + '試合から計算しています（残りは1日40試合ずつ取り込みます）</p>'
+    : '';
+  const notes = late.filter((d) => d.note).map((d) => '<li>' + esc(d.label) + ': ' + esc(d.note) + '</li>').join('');
+  return head + (notes ? '<ul class="talk">' + notes + '</ul>' : '');
+}
+
 /* ---------- 共通の表示 ---------- */
 function header() {
   const d = S.data;
@@ -753,7 +766,7 @@ function viewStats() {
     + '<span class="hm-chip hm-2">やや下</span>'
     + '<span class="hm-chip hm-1">下位</span>'
     + '<span class="meta">（★は上位同士の勝因上位）</span></div>'
-    + emptyNote
+    + emptyNote + sinceNote(defs)
     + '<div class="scroll"><table id="stats" class="sticky-col"><tr><th>クラブ</th>'
     + defs.map((d) => {
       const arrow = s && s.id === d.id ? (s.dir === 'desc' ? ' ▼' : ' ▲') : '';
@@ -785,7 +798,8 @@ function renderBars(items) {
   for (const { d, r } of items) {
     const pct = Math.round(r.rate * 100);
     const cls = pct >= 75 ? ' hi' : pct < 50 ? ' lo' : '';
-    h += '<div class="bar' + cls + '"><span>' + esc(d.label) + '</span><span class="track"><span class="fill" style="display:block;width:' + pct + '%"></span></span><span class="num">' + pct + '%</span></div>';
+    const few = typeof r.n === 'number' && r.n < (S.data.winFactorGames || 0) ? '（' + r.n + '試合）' : '';
+    h += '<div class="bar' + cls + '"><span>' + esc(d.label) + esc(few) + '</span><span class="track"><span class="fill" style="display:block;width:' + pct + '%"></span></span><span class="num">' + pct + '%</span></div>';
   }
   return h;
 }
@@ -807,7 +821,6 @@ function viewWin() {
   let h = '<h2>勝因</h2>' + coverNote() + '<p class="note">上位10同士の' + (S.data.winFactorGames || 0) + '試合で、勝ったクラブがその指標で上回った割合（縦線は50%基準）</p>';
   if (!all.length) return h + '<p class="empty">まだ上位10同士の済んだ試合がありません。</p>' + playerWinSection();
   const factors = getTopWinFactors();
-  const summaries = all.filter((x) => SUMMARY_WIN_IDS.has(x.d.id));
   const topFour = factors.slice(0, 4);
   if (topFour.length) {
     h += '<div class="top-wf-box">'
@@ -819,10 +832,8 @@ function viewWin() {
   if (factors.length) {
     h += '<h3>要因指標（4ファクター等）</h3>' + renderBars(factors);
   }
-  if (summaries.length) {
-    h += '<h3>総合レーティング（参考・結果指標）</h3>' + renderBars(summaries);
-  }
-  return h + playerWinSection();
+  /* 総合レーティング（得失点から出す3つ）は勝ったほうが必ず上回り、結果をなぞるだけなので出さない（2026-12-22 本人） */
+  return h + sinceNote(factors.map((x) => x.d)) + playerWinSection();
 }
 
 /* ---------- 切り替え ---------- */

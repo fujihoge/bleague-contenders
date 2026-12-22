@@ -131,5 +131,49 @@
     "expr": "100 * 3PM / 3PA",
     "better": "low",
     "digits": 1
+  },
+  {
+    "id": "toPts",
+    "since": "2026-12-20",
+    "label": "TOからの得点",
+    "group": "得点の取り方",
+    "type": "formula",
+    "expr": "100 * TOPTS / POSS",
+    "better": "high",
+    "digits": 1,
+    "note": "相手のターンオーバーから取った得点（100ポゼッションあたり）"
+  },
+  {
+    "id": "scPts",
+    "since": "2026-12-20",
+    "label": "セカンドチャンス得点",
+    "group": "得点の取り方",
+    "type": "formula",
+    "expr": "100 * SCPTS / POSS",
+    "better": "high",
+    "digits": 1,
+    "note": "オフェンスリバウンドのあとに取った得点（100ポゼッションあたり）"
+  },
+  {
+    "id": "fbPts",
+    "since": "2026-12-20",
+    "label": "ファストブレイク得点",
+    "group": "得点の取り方",
+    "type": "formula",
+    "expr": "100 * FBPTS / POSS",
+    "better": "high",
+    "digits": 1,
+    "note": "速い攻めで取った得点（100ポゼッションあたり）"
+  },
+  {
+    "id": "piPts",
+    "since": "2026-12-20",
+    "label": "ペイント内得点",
+    "group": "得点の取り方",
+    "type": "formula",
+    "expr": "100 * PIPTS / POSS",
+    "better": "high",
+    "digits": 1,
+    "note": "ゴール下（ペイント内）で取った得点（100ポゼッションあたり）"
   }
 ]
