@@ -221,6 +221,54 @@ nav.tabs a[aria-current="page"] { color: var(--accent); font-weight: 600; border
 .pw-card .sub { font-size: var(--fs-sm); color: var(--muted); margin-top: var(--sp-2); }
 .pos { color: var(--ok); }
 .neg { color: var(--bad); }
+/* 済んだ試合の結果（出場グラフ・スコアの推移）。2027-01-01 */
+.r-sec { margin-top: var(--sp-7); }
+.r-sec > h3 { margin: 0 0 var(--sp-2); }
+.r-sec .seg { margin: var(--sp-3) 0; }
+.r-sec .seg button { flex: 1 1 0; padding: 0 var(--sp-3); white-space: nowrap; }
+.fl { --lab: 84px; --tot: 38px; position: relative; margin: 0 calc(var(--sp-4) * -1); }
+.fl-row { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr) var(--tot); align-items: stretch; }
+.fl-plot { position: relative; }
+.fl-top { position: sticky; top: var(--r-top, 0px); z-index: 4; background: var(--ground); border-bottom: 1px solid var(--edge); }
+.fl-top .fl-plot { height: 92px; }
+.fl-top svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fl-ax { font-size: var(--fs-xs); color: var(--muted); display: flex; flex-direction: column; justify-content: space-between; padding: 14px var(--sp-3) 0 var(--sp-2); font-family: var(--font-mono); text-align: right; line-height: 1.2; }
+.fl-q { position: absolute; top: 0; font-size: var(--fs-xs); color: var(--muted); transform: translateX(-50%); line-height: 14px; }
+.fl-grid { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.fl-seg { position: absolute; top: 14px; bottom: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.fl-seg:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.fl-band { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--ink) 11%, transparent); border: solid var(--ink); border-width: 0 1px; pointer-events: none; z-index: 1; }
+.fl-p { min-height: 44px; border-bottom: 1px solid var(--line); }
+.fl-name { border: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-sm); text-align: left; padding: 0 var(--sp-2) 0 var(--sp-4); cursor: pointer; line-height: 1.25; overflow: hidden; }
+.fl-name b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-name small { color: var(--muted); font-size: var(--fs-xs); font-family: var(--font-mono); white-space: nowrap; }
+.fl-name[aria-pressed="true"] b { color: var(--accent); }
+.fl-tot { align-self: center; text-align: right; font: 600 var(--fs-md)/1 var(--font-mono); padding-right: var(--sp-4); }
+.fl-bar { position: absolute; top: 0; bottom: 0; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 2; }
+.fl-bar span { position: absolute; inset: 8px 1px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--r-sm); border: 1px solid var(--edge); background: var(--neutral-bg); color: var(--ink); font: 600 var(--fs-xs)/1 var(--font-mono); }
+.fl-bar.p span { border-color: var(--ok); background: color-mix(in srgb, var(--ok) var(--k), var(--panel)); }
+.fl-bar.m span { border-color: var(--bad); background: color-mix(in srgb, var(--bad) var(--k), var(--panel)); }
+.fl-bar.c span { border-color: var(--info); background: color-mix(in srgb, var(--info) var(--k), var(--panel)); }
+.fl-bar.dim span { opacity: .32; }
+.fl-bar.on span { outline: 2px solid var(--ink); outline-offset: 0; }
+.fl-info.on { position: sticky; bottom: var(--r-bottom, 0px); z-index: 5; box-shadow: var(--shadow-pop); min-height: 104px; }
+.fl-info { background: var(--sunk); border: 1px solid var(--edge); border-radius: var(--r-md); padding: var(--sp-4) var(--sp-5); margin-top: var(--sp-4); font-size: var(--fs-sm); }
+.fl-name b.long { font-size: var(--fs-xs); letter-spacing: -.03em; }
+.fl-info .hd { display: flex; justify-content: space-between; gap: var(--sp-4); font-size: var(--fs-md); font-weight: 600; }
+.fl-info p { margin: var(--sp-2) 0 0; }
+.fl-info .num { font-family: var(--font-mono); text-align: left; }
+.nb { white-space: nowrap; }
+.key { display: flex; gap: var(--sp-5); flex-wrap: wrap; font-size: var(--fs-xs); color: var(--muted); margin: var(--sp-3) 0; }
+.key i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; border: 1px solid; margin-right: 4px; vertical-align: -1px; }
+.sc { position: relative; height: 210px; margin-top: var(--sp-3); touch-action: pan-y; }
+.sc svg { width: 100%; height: 100%; display: block; }
+.sc text { font: 11px var(--font-mono); fill: var(--muted); }
+.sc text.e { font-weight: 600; fill: var(--ink); }
+.sc-read { min-height: 20px; font-size: var(--fs-sm); color: var(--muted); font-family: var(--font-mono); }
+.recent { display: grid; gap: var(--sp-3); }
+.recent a { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); min-height: 44px; padding: 0 var(--sp-5); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); color: var(--ink); text-decoration: none; }
+.recent a:hover { border-color: var(--edge); }
+.recent .num { color: var(--ink); }
 </style>
 </head>
 <body>
@@ -490,13 +538,21 @@ function gameCard(g) {
 }
 
 /* ---------- 今週（R5・R6） ---------- */
+/* 直近3日の、出場グラフのある試合（結果の画面への入口。2027-01-01） */
+function recentResults() {
+  const from = addDays(today(), -3), to = today();
+  const list = S.data.games.filter((g) => g.flow && g.date >= from && g.date <= to).reverse();
+  if (!list.length) return '';
+  return '<h3>直近3日の結果</h3><p class="note">開くと、誰が出ているときに点差が動いたかを見られます</p><div class="recent">'
+    + list.map((g) => '<a href="#game=' + encodeURIComponent(g.key) + '"><span>' + md(g.date) + ' ' + esc(club(g.home).short) + ' vs ' + esc(club(g.away).short) + '</span><span class="num">' + g.homePts + ' - ' + g.awayPts + '</span></a>').join('') + '</div>';
+}
 function viewWeek() {
   const from = today(), to = addDays(from, 6);
   const list = S.data.games.filter((g) => g.date >= from && g.date <= to && (isTop(g.home) || isTop(g.away)));
   let h = '<h2>今週の上位10の試合</h2><p class="note">' + md(from) + '〜' + md(to) + '（ライム枠は上位10同士の注目対決）</p>';
   if (!list.length) {
     const next = S.data.games.find((g) => g.date > to && (isTop(g.home) || isTop(g.away)));
-    return h + '<p class="empty">この7日間、上位10の試合はありません。' + (next ? '次は' + md(next.date) : '') + '</p>';
+    return h + '<p class="empty">この7日間、上位10の試合はありません。' + (next ? '次は' + md(next.date) : '') + '</p>' + recentResults();
   }
   // 日付ごとにグループ化して四角枠で表示
   const byDay = [];
@@ -512,7 +568,7 @@ function viewWeek() {
       + grp.games.map(gameCard).join('')
       + '</section>';
   });
-  return h;
+  return h + recentResults();
 }
 
 /* ---------- 試合の詳細・2クラブ比較テーブル ---------- */
@@ -624,6 +680,206 @@ function seriesText(a, b) {
   return '今季の直接対決: ' + esc(club(a).short) + 'の ' + w + '勝' + (fin.length - w) + '敗（残り ' + (vs.length - fin.length) + '試合）';
 }
 
+/* ---------- 済んだ試合の結果: 出場グラフとスコアの推移（2027-01-01） ----------
+   データは flow/<ScheduleKey>.json（作りは lib/flow.js）。開いた試合の分だけ読む。画面でするのは区間の足し算と描画だけ */
+const Flow = (() => {
+const cache = {};   // ScheduleKey → 読んだデータ。'loading' は読み込み中、'error' は失敗
+const U = { key: null, team: 0, metric: 'pm', sel: null };
+let R = null;
+const METRICS = { pm: '±', pts: '得点', reb: 'リバウンド', ast: 'アシスト' };
+const sg = (n) => (n > 0 ? '+' + n : n < 0 ? '−' + -n : '0');
+const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const cls = (n) => (n > 0 ? 'pos' : n < 0 ? 'neg' : '');
+const pStart = (p) => (p <= 4 ? (p - 1) * 600 : 2400 + (p - 5) * 300);
+const pLen = (p) => (p <= 4 ? 600 : 300);
+/* 試合の時刻（開始からの秒）→「2Q 残り3:20」。end は区間の終わり側で、ピリオドの境目を前のピリオドの残り0:00と読む */
+function clock(t, end) {
+  let p = 1;
+  while (p < R.periods && (end ? t > pStart(p) + pLen(p) : t >= pStart(p) + pLen(p))) p++;
+  return (p <= 4 ? p + 'Q' : 'OT' + (p - 4)) + ' 残り' + mmss(pStart(p) + pLen(p) - t);
+}
+const X = (t) => (t / R.end) * 100;
+const sum = (p, k) => p.stints.reduce((a, s) => a + s[k], 0);
+const secs = (p) => p.stints.reduce((a, s) => a + s.e - s.s, 0);
+const sName = (p) => p.name.split(/[\s　・]/).filter(Boolean)[p.name.includes('・') ? 1 : 0] || p.name;
+
+/* 5人の組が変わるごとの区間。得点は、5人がそろったとき（最後に入った選手の始め）から、誰かが下がるまで（最初に下がった選手の終わり）。
+   同じ時刻の交代の合間に入ったフリースローは、どちらの組にも数えない */
+function lineups(ti) {
+  const ps = R.teams[ti].players, cut = [...new Set(ps.flatMap((p) => p.stints.flatMap((s) => [s.s, s.e])))].sort((a, b) => a - b);
+  const total = (v) => v[0] + v[1], out = [];
+  for (let i = 0; i + 1 < cut.length; i++) {
+    const a = cut[i], b = cut[i + 1];
+    const five = [], ins = [], outs = [];
+    for (const p of ps) for (const s of p.stints) if (s.s <= a && s.e >= b) { five.push(p); if (s.s === a) ins.push(s.from); if (s.e === b) outs.push(s.to_); }
+    if (!ins.length || !outs.length) continue;
+    out.push({ s: a, e: b, five, from: ins.reduce((x, y) => (total(y) > total(x) ? y : x)), to_: outs.reduce((x, y) => (total(y) < total(x) ? y : x)) });
+  }
+  return out;
+}
+const diff = (x, ti) => (x.to_[ti] - x.from[ti]) - (x.to_[1 - ti] - x.from[1 - ti]);
+
+/* 得点差（選んだチームから見たリード）の帯 */
+function leadStrip(ti) {
+  const d = R.line.map(([t, h, a]) => [t, ti ? a - h : h - a]);
+  const mx = Math.max(5, Math.ceil(Math.max(...d.map((x) => Math.abs(x[1]))) / 5) * 5);
+  const H = 92, T = 16, B = 4, y = (v) => T + (1 - (v + mx) / (2 * mx)) * (H - T - B);
+  let path = 'M0 ' + y(0);
+  for (const [t, v] of d) path += 'H' + t + 'V' + y(v);
+  const area = path + 'V' + y(0) + 'H0Z';
+  const uid = 'c' + ti;
+  return { mx, svg: '<svg viewBox="0 0 ' + R.end + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">'
+    + '<clipPath id="' + uid + 'u"><rect x="0" y="0" width="' + R.end + '" height="' + y(0) + '"/></clipPath><clipPath id="' + uid + 'd"><rect x="0" y="' + y(0) + '" width="' + R.end + '" height="' + H + '"/></clipPath>'
+    + '<path d="' + area + '" fill="var(--ok)" fill-opacity=".3" clip-path="url(#' + uid + 'u)"/><path d="' + area + '" fill="var(--bad)" fill-opacity=".3" clip-path="url(#' + uid + 'd)"/>'
+    + '<path d="M0 ' + y(0) + 'H' + R.end + '" stroke="var(--edge)" vector-effect="non-scaling-stroke"/>'
+    + '<path d="' + path + '" fill="none" stroke="var(--ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>' };
+}
+
+function infoHtml(ti, lus) {
+  const S = U.sel, T = R.teams[ti], opp = 1 - ti;
+  const sc = (v) => v[ti] + '-' + v[opp];
+  const hd = (a, n) => '<div class="hd"><span>' + a + '</span><span class="num ' + cls(n) + '">' + sg(n) + '</span></div>';
+  if (!S) return '<p class="meta">棒を押すと、その出場の間のスコアの動きと一緒に出ていた選手が出ます。上の得点差の帯を押すと、その時間の5人が、名前を押すと、出ている間と休んでいる間の差が出ます。</p>';
+  if (S.k === 'bar') {
+    const p = T.players[S.p], s = p.stints[S.i];
+    const mates = T.players.filter((q) => q !== p).map((q) => [q, q.stints.reduce((a, x) => a + Math.max(0, Math.min(x.e, s.e) - Math.max(x.s, s.s)), 0)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
+    return hd(esc(p.name), s.pm)
+      + '<p class="num">' + clock(s.s) + ' → ' + clock(s.e, true) + '（' + mmss(s.e - s.s) + '）</p>'
+      + '<p><span class="num nb">' + sc(s.from) + ' → ' + sc(s.to_) + '</span>　' + s.pts + '得点 ' + s.reb + 'リバウンド ' + s.ast + 'アシスト</p>'
+      + '<p class="meta">一緒に: ' + mates.map(([q, t]) => esc(sName(q)) + ' ' + mmss(t)).join('、') + '</p>';
+  }
+  if (S.k === 'seg') {
+    const l = lus[S.i];
+    return hd('この5人の間', diff(l, ti))
+      + '<p class="num">' + clock(l.s) + ' → ' + clock(l.e, true) + '（' + mmss(l.e - l.s) + '）</p><p class="num">' + sc(l.from) + ' → ' + sc(l.to_) + '</p>'
+      + '<p>' + l.five.map((p) => esc(sName(p))).join('、') + '</p>';
+  }
+  const p = T.players[S.p], on = sum(p, 'pm'), sec = secs(p), total = R.score[ti] - R.score[opp], off = total - on;
+  return hd(esc(p.name), on)
+    + '<p>出ている間 <b class="num ' + cls(on) + '">' + sg(on) + '</b>（' + mmss(sec) + '）　休んでいる間 <b class="num ' + cls(off) + '">' + sg(off) + '</b>（' + mmss(R.end - sec) + '）</p>'
+    + '<p class="meta">' + sum(p, 'pts') + '得点 ' + sum(p, 'reb') + 'リバウンド ' + sum(p, 'ast') + 'アシスト、出場' + p.stints.length + '回</p>';
+}
+
+function flowSection() {
+  const ti = U.team, T = R.teams[ti], m = U.metric, S = U.sel;
+  const plotW = Math.min(760, ($('#result') || {}).clientWidth || 343) + 8 - 122;
+  const lus = lineups(ti), L = leadStrip(ti);
+  const grid = Array.from({ length: R.periods - 1 }, (_, i) => '<i class="fl-grid" style="left:' + X(pStart(i + 2)) + '%"></i>').join('');
+  const qs = Array.from({ length: R.periods }, (_, i) => '<span class="fl-q" style="left:' + X(pStart(i + 1) + pLen(i + 1) / 2) + '%">' + (i < 4 ? i + 1 + 'Q' : 'OT' + (i - 3)) + '</span>').join('');
+  const range = !S ? [] : S.k === 'seg' ? [lus[S.i]] : S.k === 'bar' ? [T.players[S.p].stints[S.i]] : T.players[S.p].stints;
+  const band = range.map((r) => '<i class="fl-band" style="left:' + X(r.s) + '%;width:' + X(r.e - r.s) + '%"></i>').join('');
+  const mxC = Math.max(1, ...T.players.flatMap((p) => p.stints.map((s) => s[m])));
+  const bar = (p, pi, s, i) => {
+    const v = s[m], w = Math.abs(v);
+    const k = m === 'pm' ? (w >= 8 ? 50 : w >= 4 ? 34 : 18) : Math.round(12 + 38 * v / mxC);
+    const c = m === 'pm' ? (v > 0 ? 'p' : v < 0 ? 'm' : '') : v ? 'c' : '';
+    const hit = !S || range.some((r) => s.s < r.e && s.e > r.s) && (S.k === 'seg' || S.p === pi);
+    const on = S && S.k === 'bar' && S.p === pi && S.i === i;
+    const t = m === 'pm' ? sg(v) : String(v), wide = (s.e - s.s) / R.end * plotW >= t.length * 6.6 + 3;
+    return '<button class="fl-bar ' + c + (hit ? '' : ' dim') + (on ? ' on' : '') + '" data-flow="bar,' + pi + ',' + i + '" style="left:' + X(s.s) + '%;width:' + X(s.e - s.s) + '%;--k:' + k + '%" aria-label="' + esc(p.name) + ' ' + clock(s.s) + 'から' + clock(s.e, true) + ' ' + METRICS[m] + ' ' + t + '"><span>' + (wide ? t : '') + '</span></button>';
+  };
+  const rows = T.players.map((p, pi) => {
+    const tot = sum(p, m);
+    return '<div class="fl-row fl-p"><button class="fl-name" data-flow="pl,' + pi + '" aria-pressed="' + !!(S && S.k === 'pl' && S.p === pi) + '"><b' + (sName(p).length > 5 ? ' class="long"' : '') + '>' + esc(sName(p)) + '</b><small>#' + esc(p.no) + ' ' + mmss(secs(p)) + '</small></button>'
+      + '<div class="fl-plot">' + grid + p.stints.map((s, i) => bar(p, pi, s, i)).join('') + '</div><div class="fl-tot ' + (m === 'pm' ? cls(tot) : '') + '">' + (m === 'pm' ? sg(tot) : tot) + '</div></div>';
+  }).join('');
+  const key = m === 'pm'
+    ? '<span><i style="border-color:var(--ok);background:color-mix(in srgb,var(--ok) 34%,var(--panel))"></i>出ている間に差を広げた</span><span><i style="border-color:var(--bad);background:color-mix(in srgb,var(--bad) 34%,var(--panel))"></i>差を詰められた・広げられた</span><span>濃いほど大きい</span>'
+    : '<span><i style="border-color:var(--info);background:color-mix(in srgb,var(--info) 34%,var(--panel))"></i>その出場の間の' + METRICS[m] + '（濃いほど多い）</span>';
+  return '<section class="r-sec" id="flow"><h3>誰が出ているときに動いたか</h3>'
+    + '<div class="seg" role="group" aria-label="チーム">' + R.teams.map((t, i) => '<button data-flow="team,' + i + '" aria-pressed="' + (i === ti) + '">' + esc(t.short) + '</button>').join('') + '</div>'
+    + '<div class="seg" role="group" aria-label="棒に出す数">' + Object.entries(METRICS).map(([k, l]) => '<button data-flow="metric,' + k + '" aria-pressed="' + (k === m) + '">' + l + '</button>').join('') + '</div>'
+    + '<div class="key">' + key + '</div>'
+    + '<div class="fl"><div class="fl-row fl-top"><div class="fl-ax"><span>+' + L.mx + '</span><span>差 0</span><span>−' + L.mx + '</span></div><div class="fl-plot">' + grid + qs + L.svg + band
+    + lus.map((l, i) => '<button class="fl-seg" data-flow="seg,' + i + '" style="left:' + X(l.s) + '%;width:' + X(l.e - l.s) + '%" aria-label="' + clock(l.s) + 'からの5人"></button>').join('')
+    + '</div><div class="fl-tot ' + cls(R.score[ti] - R.score[1 - ti]) + '">' + sg(R.score[ti] - R.score[1 - ti]) + '</div></div>' + rows + '</div>'
+    + '<div class="fl-info' + (S ? ' on' : '') + '" aria-live="polite">' + infoHtml(ti, lus) + '</div></section>';
+}
+
+function scoreSection() {
+  return '<section class="r-sec"><h3>スコアの推移</h3>'
+    + '<div class="key"><span><i style="background:var(--accent);border-color:var(--accent)"></i>' + esc(R.teams[0].short) + '</span><span><i style="background:var(--info);border-color:var(--info)"></i>' + esc(R.teams[1].short) + '</span></div>'
+    + '<div class="sc" id="sc"></div><div class="sc-read" id="scread">グラフをなぞると、その時点のスコアが出ます</div>'
+    + '<div class="scroll"><table class="qs"><tr><th>クラブ</th>' + R.q[0].map((_, i) => '<th class="n">' + (i < 4 ? i + 1 + 'Q' : 'OT' + (i - 3)) + '</th>').join('') + '<th class="n">計</th></tr>'
+    + [0, 1].map((ti) => '<tr><td>' + esc(R.teams[ti].short) + '</td>' + R.q[ti].map((v, p) => '<td class="n">' + (v > R.q[1 - ti][p] ? '<b>' + v + '</b>' : v) + '</td>').join('') + '<td class="n"><b>' + R.score[ti] + '</b></td></tr>').join('')
+    + '</table></div></section>';
+}
+function drawScore(cur) {
+  const el = $('#sc'); if (!el) return;
+  const W = el.clientWidth || 343, H = el.clientHeight || 210, l = 26, r = 30, t = 16, b = 8;
+  const mx = Math.ceil(Math.max(...R.score) / 20) * 20, x = (s) => l + s / R.end * (W - l - r), y = (v) => t + (1 - v / mx) * (H - t - b);
+  const path = (k) => R.line.reduce((d, q) => d + 'H' + x(q[0]).toFixed(1) + 'V' + y(q[k]).toFixed(1), 'M' + x(0) + ' ' + y(0));
+  let g = '';
+  for (let v = 0; v <= mx; v += 20) g += '<path d="M' + l + ' ' + y(v) + 'H' + (W - r) + '" stroke="var(--line)"/><text x="' + (l - 5) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+  for (let p = 1; p <= R.periods; p++) { if (p > 1) g += '<path d="M' + x(pStart(p)) + ' ' + t + 'V' + (H - b) + '" stroke="var(--line)"/>'; g += '<text x="' + x(pStart(p) + pLen(p) / 2) + '" y="10" text-anchor="middle">' + (p <= 4 ? p + 'Q' : 'OT' + (p - 4)) + '</text>'; }
+  const gap = Math.abs(y(R.score[0]) - y(R.score[1])), push = gap < 13 ? (13 - gap) / 2 : 0, up = R.score[0] >= R.score[1] ? 0 : 1;
+  const end = (k) => '<text class="e" x="' + (W - r + 5) + '" y="' + (y(R.score[k]) + 4 + (k === up ? -push : push)) + '">' + R.score[k] + '</text>';
+  let c = '';
+  if (cur !== undefined) {
+    const q = at(cur); c = '<path d="M' + x(cur) + ' ' + t + 'V' + (H - b) + '" stroke="var(--ink)"/>' + [1, 2].map((k) => '<circle cx="' + x(cur) + '" cy="' + y(q[k]) + '" r="4" fill="var(--' + (k === 1 ? 'accent' : 'info') + ')" stroke="var(--ground)" stroke-width="2"/>').join('');
+    $('#scread').textContent = clock(cur, true) + '　' + R.teams[0].short + ' ' + q[1] + ' - ' + q[2] + ' ' + R.teams[1].short;
+  }
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="スコアの推移。最後は ' + R.score.join(' 対 ') + '">' + g + '<path d="' + path(1) + '" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="' + path(2) + '" fill="none" stroke="var(--info)" stroke-width="2"/>' + end(0) + end(1) + c + '</svg>';
+  el.onpointerdown = el.onpointermove = (e) => { if (e.type === 'pointermove' && e.pointerType === 'touch' && !e.buttons) return; const bx = el.getBoundingClientRect(); drawScore(Math.round(Math.min(1, Math.max(0, (e.clientX - bx.left - l) / (W - l - r))) * R.end)); };
+}
+/* その時刻までの最後のスコア */
+const at = (t) => { let q = R.line[0]; for (const x of R.line) { if (x[0] > t) break; q = x; } return q; };
+
+/* 読んだファイルを画面で使う形にする */
+function prepare(f, g) {
+  const last = f.line[f.line.length - 1];
+  return {
+    periods: f.periods, end: last[0], line: f.line, score: [last[1], last[2]], q: f.q,
+    teams: f.teams.map((t, i) => ({ short: club(i ? g.away : g.home).short, players: t.players.map((p) => ({ no: p.no, name: p.name,
+      stints: p.st.map((s) => ({ s: s[0], e: s[1], from: [s[2], s[3]], to_: [s[4], s[5]], pm: s[6], pts: s[7], reb: s[8], ast: s[9] })) })) })),
+  };
+}
+function render() {
+  const el = $('#result');
+  if (!el) return;
+  const c = cache[U.key];
+  if (c === 'loading') { el.innerHTML = '<p class="empty">出場グラフを読み込み中…</p>'; return; }
+  if (c === 'error') { el.innerHTML = '<p class="error">出場グラフを読み込めませんでした。</p><p><button class="btn" data-flow="retry">もう一度読み込む</button></p>'; return; }
+  R = c;
+  const a = document.activeElement, f = a && a.dataset ? a.dataset.flow : null;
+  /* 選手の名前の帯とページの上下の固定部分が重ならないよう、高さを渡す */
+  el.style.setProperty('--r-top', $('header.top').offsetHeight + 'px');
+  el.style.setProperty('--r-bottom', $('#tabs').offsetHeight + 'px');
+  el.innerHTML = flowSection() + scoreSection();
+  drawScore();
+  if (f) { const b = el.querySelector('[data-flow="' + f + '"]'); if (b) b.focus({ preventScroll: true }); }
+}
+async function fetchFlow(g) {
+  const key = String(g.key);
+  cache[key] = 'loading';
+  try {
+    const r = await fetch('flow/' + encodeURIComponent(key) + '.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    cache[key] = prepare(await r.json(), g);
+  } catch (e) { cache[key] = 'error'; }
+  if (U.key === key) render();
+}
+/* 画面を描いたあとに呼ぶ。開いた試合が変わったら選択を戻す */
+function mount(g) {
+  if (!$('#result')) return;
+  const key = String(g.key);
+  if (U.key !== key) Object.assign(U, { key, team: 0, metric: 'pm', sel: null });
+  if (!cache[key] || cache[key] === 'error') fetchFlow(g);
+  render();
+}
+function click(v) {
+  const [k, a, c] = v.split(',');
+  if (k === 'retry') { const g = S.data.games.find((x) => String(x.key) === U.key); if (g) fetchFlow(g); }
+  else if (k === 'team') { if (U.team !== Number(a)) { U.team = Number(a); U.sel = null; } }
+  else if (k === 'metric') U.metric = a;
+  else { const s = k === 'bar' ? { k, p: Number(a), i: Number(c) } : k === 'pl' ? { k, p: Number(a) } : { k, i: Number(a) }; U.sel = JSON.stringify(s) === JSON.stringify(U.sel) ? null : s; }
+  render();
+}
+let lastW = window.innerWidth;
+window.addEventListener('resize', () => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; if ($('#result')) render(); } });
+return { mount, click };
+})();
+
 function viewGame(key) {
   const g = S.data.games.find((x) => String(x.key) === String(key));
   if (!g) return '<a class="back" href="#week">← 今週</a><p class="empty">この試合は見つかりません。</p>';
@@ -632,6 +888,8 @@ function viewGame(key) {
     + '<h2>' + esc(club(g.home).short) + ' vs ' + esc(club(g.away).short) + '</h2>'
     + '<p class="meta">' + md(g.date) + ' ' + esc(g.time || '時刻未定') + (g.venue ? '・' + esc(g.venue) : '') + (g.status === 'final' ? '・<span class="num">' + g.homePts + ' - ' + g.awayPts + '</span>' : '') + '</p>'
     + '<div class="callout lime">' + seriesText(g.home, g.away) + '</div>'
+    + (g.flow ? '<div id="result"></div>' : g.status === 'final' ? '<p class="note">この試合の出場グラフはまだありません（試合の記録は1日40試合ずつ、新しい試合から取り直しています。記録の数が合わない試合には出しません）。</p>' : '')
+    + (g.status === 'final' ? '<p><a class="btn" href="' + esc(g.url) + '" target="_blank" rel="noopener">ボックススコアを公式サイトで見る</a></p>' : '')
     + (tp.length ? '<h3>観戦ポイント</h3><ul class="talk">' + tp.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '')
     + compareTables(g.home, g.away)
     + '<p style="margin-top:var(--sp-5)"><a class="btn" href="' + esc(g.url) + '" target="_blank" rel="noopener">公式の試合詳細を開く</a></p>';
@@ -847,13 +1105,15 @@ function route() {
   const fn = views[k] || viewWeek;
   $('#main').innerHTML = fn();
   for (const a of document.querySelectorAll('#tabs a')) { if (a.dataset.v === (tabOf[k] || 'week')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  if (k === 'game') { const g = S.data.games.find((x) => String(x.key) === String(v)); if (g && g.flow) Flow.mount(g); }
   window.scrollTo(0, 0);
 }
 
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button');
   if (!t) return;
-  if (t.dataset.sort) {
+  if (t.dataset.flow) Flow.click(t.dataset.flow);
+  else if (t.dataset.sort) {
     const d = S.defs.find((x) => x.id === t.dataset.sort);
     const first = d && d.better === 'low' ? 'asc' : 'desc';
     S.sort = S.sort && S.sort.id === t.dataset.sort ? { id: t.dataset.sort, dir: S.sort.dir === 'desc' ? 'asc' : 'desc' } : { id: t.dataset.sort, dir: first };
